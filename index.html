@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vet INC — Practice Directory</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦁</text></svg>">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --bg: #0a0e14;
+            --surface: #131820;
+            --surface2: #1a2030;
+            --border: #2a3445;
+            --gold: #d4af37;
+            --gold-light: #e8c84a;
+            --text: #e8eaed;
+            --text-dim: #8b95a7;
+            --green: #4ade80;
+            --red: #f87171;
+            --blue: #60a5fa;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0a0e14 0%, #131820 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+        
+        .logo-icon { font-size: 32px; }
+        .logo-text { background: linear-gradient(90deg, var(--gold), var(--gold-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .nav { display: flex; gap: 8px; }
+        
+        .nav a {
+            color: var(--text-dim);
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .nav a:hover, .nav a.active {
+            color: var(--text);
+            background: var(--surface2);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 32px 24px;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            transition: all 0.2s;
+        }
+        
+        .stat-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-2px);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text);
+        }
+        
+        .stat-value.gold { color: var(--gold); }
+        .stat-value.green { color: var(--green); }
+        
+        .stat-sub {
+            font-size: 13px;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+        
+        /* Section */
+        .section {
+            margin-bottom: 40px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            font-weight: 700;
+        }
+        
+        .section-actions {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover { border-color: var(--gold); }
+        .btn-primary { background: var(--gold); color: #000; border-color: var(--gold); }
+        
+        /* Table */
+        .table-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: var(--surface2);
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-dim);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: var(--surface2); }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-green { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+        .badge-red { background: rgba(248, 113, 113, 0.15); color: var(--red); }
+        .badge-gold { background: rgba(212, 175, 55, 0.15); color: var(--gold); }
+        .badge-blue { background: rgba(96, 165, 250, 0.15); color: var(--blue); }
+        
+        /* Revenue Chart */
+        .chart-container {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+        
+        .chart-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 4px;
+            height: 200px;
+            margin-top: 16px;
+        }
+        
+        .chart-bar {
+            flex: 1;
+            background: linear-gradient(180deg, var(--gold) 0%, rgba(212, 175, 55, 0.3) 100%);
+            border-radius: 4px 4px 0 0;
+            min-height: 4px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chart-bar:hover {
+            background: linear-gradient(180deg, var(--gold-light) 0%, rgba(212, 175, 55, 0.5) 100%);
+        }
+        
+        .chart-bar:hover::after {
+            content: attr(data-value);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--surface2);
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            white-space: nowrap;
+            margin-bottom: 4px;
+        }
+        
+        .chart-labels {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+        }
+        
+        .chart-label {
+            flex: 1;
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+        
+        /* Search */
+        .search-bar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 16px;
+            width: 300px;
+            color: var(--text);
+            font-size: 14px;
+        }
+        
+        .search-bar:focus { outline: none; border-color: var(--gold); }
+        
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-dim);
+        }
+        
+        .empty-state-icon { font-size: 48px; margin-bottom: 16px; }
+        .empty-state-title { font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+        .empty-state-text { font-size: 14px; max-width: 400px; margin: 0 auto; }
+        
+        /* Connection Status */
+        .conn-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            font-size: 13px;
+        }
+        
+        .pulse {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav { display: none; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .search-bar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="header-content">
+        <div class="logo">
+            <span class="logo-icon">🦁</span>
+            <span class="logo-text">Vet INC</span>
+        </div>
+        <nav class="nav">
+            <a href="#" class="active">Dashboard</a>
+            <a href="#clients">Clients</a>
+            <a href="#revenue">Revenue</a>
+            <a href="#services">Services</a>
+        </nav>
+        <div class="conn-status">
+            <div class="pulse"></div>
+            <span id="conn-text">Connecting...</span>
+        </div>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Stats Grid -->
+    <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total Clients</div>
+            <div class="stat-value gold" id="stat-clients">—</div>
+            <div class="stat-sub">Active accounts</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Patients</div>
+            <div class="stat-value" id="stat-patients">—</div>
+            <div class="stat-sub">Registered animals</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Revenue (30d)</div>
+            <div class="stat-value green" id="stat-revenue">—</div>
+            <div class="stat-sub">Gross transactions</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Appointments</div>
+            <div class="stat-value" id="stat-appointments">—</div>
+            <div class="stat-sub">Total scheduled</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Services Rendered</div>
+            <div class="stat-value" id="stat-services">—</div>
+            <div class="stat-sub">Line items</div>
+        </div>
+    </div>
+
+    <!-- Revenue Chart -->
+    <div class="chart-container" id="revenue">
+        <div class="section-header">
+            <div class="section-title">Daily Revenue</div>
+            <div class="section-actions">
+                <button class="btn" onclick="loadRevenue(7)">7d</button>
+                <button class="btn btn-primary" onclick="loadRevenue(30)">30d</button>
+            </div>
+        </div>
+        <div class="chart-bars" id="chart-bars">
+            <div style="margin: auto; color: var(--text-dim);">Loading...</div>
+        </div>
+        <div class="chart-labels" id="chart-labels"></div>
+    </div>
+
+    <!-- Clients Table -->
+    <div class="section" id="clients">
+        <div class="section-header">
+            <div class="section-title">Clients</div>
+            <input type="text" class="search-bar" placeholder="Search clients..." id="client-search" oninput="searchClients()">
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Balance</th>
+                        <th>Pets</th>
+                        <th>Last Visit</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="clients-tbody">
+                    <tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-dim);">Loading clients...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Popular Services -->
+    <div class="section" id="services">
+        <div class="section-header">
+            <div class="section-title">Popular Services</div>
+        </div>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Service</th>
+                        <th>Code</th>
+                        <th>Times Rendered</th>
+                        <th>Avg Price</th>
+                        <th>Total Revenue</th>
+                        <th>Last Used</th>
+                    </tr>
+                </thead>
+                <tbody id="services-tbody">
+                    <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-dim);">Loading services...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+    ? 'http://localhost:3999'
+    : '';
+const SUPABASE_URL = 'https://rnqhhzatlxmyvccdvqkr.supabase.co';
+const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJucWhoemF0bHhteXZjY2R2cWtyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwMTQ5ODUsImV4cCI6MjA5MDU5MDk4NX0.zokle21pVEPG5bIOFiyZIWYkYIwhkolWNOhJ7Cbub30';
+
+// Use Supabase REST API directly
+const SB_HEADERS = {
+    'apikey': SUPABASE_ANON,
+    'Authorization': `Bearer ${SUPABASE_ANON}`,
+    'Content-Type': 'application/json'
+};
+
+async function fetchStats() {
+    try {
+        const [clients, patients, appts, txns, services] = await Promise.all([
+            fetch(`${SUPABASE_URL}/rest/v1/dhv_clients?select=id`, { headers: SB_HEADERS }).then(r => r.headers.get('content-range')),
+            fetch(`${SUPABASE_URL}/rest/v1/dhv_patients?select=id`, { headers: SB_HEADERS }).then(r => r.headers.get('content-range')),
+            fetch(`${SUPABASE_URL}/rest/v1/dhv_appointments?select=id`, { headers: SB_HEADERS }).then(r => r.headers.get('content-range')),
+            fetch(`${SUPABASE_URL}/rest/v1/dhv_transactions?select=amount`, { headers: SB_HEADERS }).then(r => r.json()),
+            fetch(`${SUPABASE_URL}/rest/v1/dhv_service_history?select=id`, { headers: SB_HEADERS }).then(r => r.headers.get('content-range'))
+        ]);
+
+        const clientCount = clients ? parseInt(clients.split('/')[1]) : 0;
+        const patientCount = patients ? parseInt(patients.split('/')[1]) : 0;
+        const apptCount = appts ? parseInt(appts.split('/')[1]) : 0;
+        const serviceCount = services ? parseInt(services.split('/')[1]) : 0;
+        const revenue = txns.reduce((sum, t) => sum + parseFloat(t.amount || 0), 0);
+
+        document.getElementById('stat-clients').textContent = clientCount.toLocaleString();
+        document.getElementById('stat-patients').textContent = patientCount.toLocaleString();
+        document.getElementById('stat-appointments').textContent = apptCount.toLocaleString();
+        document.getElementById('stat-services').textContent = serviceCount.toLocaleString();
+        document.getElementById('stat-revenue').textContent = revenue > 0 ? '$' + revenue.toLocaleString(undefined, {maximumFractionDigits: 0}) : '—';
+
+        document.getElementById('conn-text').textContent = 'Connected';
+        
+        if (clientCount === 0) {
+            showEmptyState();
+        }
+    } catch (err) {
+        console.error('Stats error:', err);
+        document.getElementById('conn-text').textContent = 'No data';
+        showEmptyState();
+    }
+}
+
+function showEmptyState() {
+    const tbody = document.getElementById('clients-tbody');
+    tbody.innerHTML = `<tr><td colspan="7">
+        <div class="empty-state">
+            <div class="empty-state-icon">🔌</div>
+            <div class="empty-state-title">No practice data yet</div>
+            <div class="empty-state-text">Once a clinic connects via DatahubVet, client records, transactions, and service history will appear here automatically.</div>
+        </div>
+    </td></tr>`;
+}
+
+async function loadClients(search = '') {
+    try {
+        let query = `${SUPABASE_URL}/rest/v1/dhv_clients?select=*&order=created_at.desc&limit=50`;
+        if (search) {
+            query += `&or=(first_name.ilike.*${search}*,last_name.ilike.*${search}*,email.ilike.*${search}*)`;
+        }
+        
+        const data = await fetch(query, { headers: SB_HEADERS }).then(r => r.json());
+        const tbody = document.getElementById('clients-tbody');
+        
+        if (!data.length) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-dim);">No clients found</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = data.map(c => `
+            <tr>
+                <td><strong>${c.first_name || ''} ${c.last_name || ''}</strong></td>
+                <td>${c.email || '—'}</td>
+                <td>${c.phone || '—'}</td>
+                <td style="color: ${c.balance > 0 ? 'var(--red)' : 'var(--text-dim)'};">$${(c.balance || 0).toFixed(2)}</td>
+                <td>—</td>
+                <td>—</td>
+                <td><span class="badge ${c.status === 'active' ? 'badge-green' : 'badge-red'}">${c.status || 'unknown'}</span></td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Clients error:', err);
+    }
+}
+
+async function loadRevenue(days = 30) {
+    try {
+        const data = await fetch(`${SUPABASE_URL}/rest/v1/dhv_daily_revenue?order=revenue_date.desc&limit=${days}`, { headers: SB_HEADERS }).then(r => r.json());
+        
+        const bars = document.getElementById('chart-bars');
+        const labels = document.getElementById('chart-labels');
+        
+        if (!data.length) {
+            bars.innerHTML = '<div style="margin:auto;color:var(--text-dim);">No revenue data yet</div>';
+            labels.innerHTML = '';
+            return;
+        }
+        
+        const max = Math.max(...data.map(d => d.gross_revenue || 0), 1);
+        const reversed = data.reverse();
+        
+        bars.innerHTML = reversed.map(d => {
+            const h = ((d.gross_revenue || 0) / max * 100).toFixed(0);
+            return `<div class="chart-bar" style="height: ${h}%" data-value="$${(d.gross_revenue || 0).toFixed(0)} • ${d.transaction_count || 0} txns"></div>`;
+        }).join('');
+        
+        labels.innerHTML = reversed.map((d, i) => {
+            const date = new Date(d.revenue_date);
+            const show = days <= 7 || i % Math.ceil(days / 7) === 0;
+            return `<div class="chart-label">${show ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : ''}</div>`;
+        }).join('');
+    } catch (err) {
+        console.error('Revenue error:', err);
+    }
+}
+
+async function loadServices() {
+    try {
+        const data = await fetch(`${SUPABASE_URL}/rest/v1/dhv_service_popularity?order=times_rendered.desc&limit=20`, { headers: SB_HEADERS }).then(r => r.json());
+        const tbody = document.getElementById('services-tbody');
+        
+        if (!data.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-dim);">No service data yet</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = data.map(s => `
+            <tr>
+                <td>${s.description || '—'}</td>
+                <td><span class="badge badge-blue">${s.service_code || '—'}</span></td>
+                <td>${s.times_rendered || 0}</td>
+                <td>$${(s.avg_price || 0).toFixed(2)}</td>
+                <td style="color: var(--green);">$${(s.total_revenue || 0).toFixed(2)}</td>
+                <td>${s.last_rendered ? new Date(s.last_rendered).toLocaleDateString() : '—'}</td>
+            </tr>
+        `).join('');
+    } catch (err) {
+        console.error('Services error:', err);
+    }
+}
+
+function searchClients() {
+    const search = document.getElementById('client-search').value.trim();
+    loadClients(search);
+}
+
+// Init
+fetchStats();
+loadClients();
+loadRevenue(30);
+loadServices();
+
+// Refresh every 60s
+setInterval(() => {
+    fetchStats();
+    loadRevenue(30);
+}, 60000);
+</script>
+
+</body>
+</html>
